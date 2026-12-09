@@ -1,0 +1,441 @@
+/* =============================================================================
+   KEYFRAME ANIMATIONS, PAUSE-OFFSCREEN SUPPORT & REDUCED MOTION
+   ============================================================================= */
+
+@keyframes cloudDrift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100vw + 380px));
+  }
+}
+
+@keyframes splashPulse {
+  0%,
+  100% {
+    transform: rotate(-8deg) scale(1);
+  }
+  50% {
+    transform: rotate(-8deg) scale(1.07);
+  }
+}
+
+@keyframes cueBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes torchFlicker {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  40% {
+    transform: scale(1.06, 0.95) translateY(-1px);
+    opacity: 0.92;
+  }
+  70% {
+    transform: scale(0.95, 1.07) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes torchGlowPulse {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: translate(-50%, -56%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -56%) scale(1.08);
+  }
+}
+
+@keyframes enchantGlint {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(340%);
+    opacity: 0;
+  }
+}
+
+@keyframes portalParticleFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.8);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 12px), -310px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes shaftIdleBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes shaftMineSwing {
+  0% {
+    transform: rotate(0deg);
+  }
+  40% {
+    transform: rotate(-52deg);
+  }
+  80% {
+    transform: rotate(36deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes shaftPillarHop {
+  0% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-7px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes shaftPlaceArm {
+  0% {
+    transform: rotate(12deg);
+  }
+  50% {
+    transform: rotate(-44deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes shaftBlockPop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.45;
+  }
+  65% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes portalSwirl {
+  0% {
+    background-position: 0% 50%;
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: hue-rotate(14deg);
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: hue-rotate(0deg);
+  }
+}
+
+@keyframes pickaxeSwing {
+  0% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-42deg);
+  }
+  75% {
+    transform: rotate(18deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes screenShake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-6px, 4px, 0);
+  }
+  40% {
+    transform: translate3d(6px, -4px, 0);
+  }
+  60% {
+    transform: translate3d(-4px, -3px, 0);
+  }
+  80% {
+    transform: translate3d(4px, 3px, 0);
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Active Ambient Animations */
+.cloud--1 {
+  animation: cloudDrift 48s linear infinite;
+}
+
+.cloud--2 {
+  animation: cloudDrift 68s linear infinite;
+  animation-delay: -24s;
+}
+
+.cloud--3 {
+  animation: cloudDrift 56s linear infinite;
+  animation-delay: -12s;
+}
+
+.cloud--4 {
+  animation: cloudDrift 74s linear infinite;
+  animation-delay: -38s;
+}
+
+.hero-splash {
+  animation: splashPulse 1.4s ease-in-out infinite;
+}
+
+.scroll-mine-cue__arrow {
+  display: inline-block;
+  animation: cueBounce 1.2s ease-in-out infinite;
+}
+
+.torch-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: torchFlicker 0.65s steps(3) infinite;
+}
+
+.torch-mount::before {
+  animation: torchGlowPulse 1.6s ease-in-out infinite;
+}
+
+.portal-particle {
+  animation: portalParticleFloat var(--dur, 3.6s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.portal-vortex {
+  animation: portalSwirl 6s ease-in-out infinite;
+}
+
+.pickaxe-cursor.is-swinging {
+  animation: pickaxeSwing 0.24s steps(4);
+}
+
+.steve-pickaxe-arm.is-swinging {
+  animation: pickaxeSwing 0.32s steps(4);
+}
+
+body.is-shaking {
+  animation: screenShake 0.28s steps(4);
+}
+
+.advancement-toast.is-visible {
+  animation: toastSlideIn 0.28s steps(6) forwards;
+}
+
+/* Side-Shaft Steve & Block Animations */
+.side-shaft__steve.is-idle .shaft-steve-svg {
+  animation: shaftIdleBob 1.8s ease-in-out infinite;
+}
+
+.side-shaft__steve.is-mining .shaft-steve__arm {
+  animation: shaftMineSwing 0.22s steps(3) infinite;
+}
+
+.side-shaft__steve.is-placing .shaft-steve-svg {
+  animation: shaftPillarHop 0.24s steps(4) infinite;
+}
+
+.side-shaft__steve.is-placing .shaft-steve__arm {
+  animation: shaftPlaceArm 0.24s steps(3) infinite;
+}
+
+.shaft-block.is-placing {
+  animation: shaftBlockPop 0.22s steps(4) forwards;
+}
+
+.inventory-slot.has-enchant-glint::before {
+  animation: slotEnchantPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes minecartRattle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes shaftWaterSplash {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.7;
+  }
+  55% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+}
+
+@keyframes furnaceFlicker {
+  0%,
+  100% {
+    transform: scaleY(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scaleY(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes endermanWarp {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.85, 1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes slotEnchantPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.minecart-vehicle.is-rolling .minecart-vehicle__bob {
+  animation: minecartRattle 0.16s steps(2) infinite;
+}
+
+@keyframes mobWaddle2px {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.hero-mob--jockey .hero-mob__sprite {
+  animation: mobWaddle2px 0.2s steps(2) infinite;
+}
+
+.hero-mob--jockey.is-boosted .hero-mob__sprite {
+  animation: mobWaddle2px 0.11s steps(2) infinite;
+}
+
+.hero-mob--zombie.is-walking .hero-mob__sprite {
+  animation: mobWaddle2px 0.56s steps(2) infinite;
+}
+
+.side-shaft__water.is-splashing {
+  animation: shaftWaterSplash 0.18s steps(3) forwards;
+}
+
+.furnace-smelt-widget.is-lit .furnace-fire {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: furnaceFlicker 0.45s steps(3) infinite;
+}
+
+.enderman-egg.is-teleporting .enderman-egg__sprite {
+  animation: endermanWarp 0.18s steps(3) forwards;
+}
+
+/* Pause off-screen ambient animations via IntersectionObserver */
+.is-anim-paused,
+.is-anim-paused * {
+  animation-play-state: paused !important;
+}
+
+/* Full Reduced Motion Accessibility Support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .crack-overlay,
+  .torchlight-overlay,
+  .side-shaft__water {
+    display: none !important;
+  }
+
+  .side-shaft__steve.is-idle .shaft-steve-svg,
+  .side-shaft__steve.is-mining .shaft-steve__arm,
+  .side-shaft__steve.is-placing .shaft-steve-svg,
+  .side-shaft__steve.is-placing .shaft-steve__arm,
+  .shaft-block.is-placing,
+  .minecart-vehicle.is-rolling .minecart-vehicle__bob,
+  .hero-mob__sprite,
+  .furnace-smelt-widget.is-lit .furnace-fire,
+  .enderman-egg.is-teleporting .enderman-egg__sprite {
+    animation: none !important;
+  }
+}

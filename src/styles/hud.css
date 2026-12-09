@@ -1,0 +1,511 @@
+/* =============================================================================
+   PERSISTENT HUD: TOP-RIGHT UTILITY BAR, XP BAR, STICKY HOTBAR, TOASTS & TOOLTIPS
+   ============================================================================= */
+
+/* Top-Right Utility Bar */
+.utility-bar {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.utility-btn {
+  min-height: 38px;
+  padding: 6px 11px;
+  font-size: 0.86rem;
+}
+
+.utility-btn__icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.utility-btn[aria-pressed='true'] {
+  background: #FFE066;
+  color: #1A1A1A;
+}
+
+.utility-btn--creative[aria-pressed='true'] {
+  background: var(--xp-green);
+  color: #0E2304;
+}
+
+/* Advancement Toast (Top-Right below utility bar) */
+.advancement-toast {
+  position: fixed;
+  top: 66px;
+  right: 14px;
+  z-index: 820;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 270px;
+  max-width: min(350px, calc(100vw - 28px));
+  padding: 10px 14px;
+  background: #212124;
+  color: #FFFFFF;
+  box-shadow:
+    inset 3px 3px 0 #55555E,
+    inset -3px -3px 0 #0D0D10,
+    0 0 0 3px #000000,
+    0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+.advancement-toast[hidden] {
+  display: none;
+}
+
+.advancement-toast__icon {
+  width: 34px;
+  height: 34px;
+  padding: 4px;
+  background: #3B3B45;
+  box-shadow: var(--bevel-inset);
+  flex-shrink: 0;
+}
+
+.advancement-toast__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.advancement-toast__label {
+  font-size: 0.7rem;
+  color: var(--splash-yellow);
+}
+
+.advancement-toast__title {
+  font-size: 0.85rem;
+  color: #FFFFFF;
+}
+
+/* Persistent Bottom HUD */
+.hud-bottom {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 750;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(500px, calc(100vw - 20px));
+  pointer-events: none;
+}
+
+.hud-bottom > * {
+  pointer-events: auto;
+}
+
+/* XP Progress Bar directly above hotbar */
+.xp-bar-wrap {
+  position: relative;
+  width: 100%;
+  padding-top: 12px;
+}
+
+.xp-level {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--xp-green);
+  text-shadow:
+    2px 0 0 #000000,
+    -2px 0 0 #000000,
+    0 2px 0 #000000,
+    0 -2px 0 #000000;
+  line-height: 1;
+}
+
+.xp-track {
+  position: relative;
+  height: 12px;
+  width: 100%;
+  background: #1C2618;
+  border: 2px solid #000000;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.xp-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(180deg, #9DFF52 0%, var(--xp-green) 55%, #48A812 100%);
+  transition: width 0.12s linear;
+}
+
+.xp-segments {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(10% - 2px),
+    rgba(0, 0, 0, 0.55) calc(10% - 2px),
+    rgba(0, 0, 0, 0.55) 10%
+  );
+  pointer-events: none;
+}
+
+/* 5-Slot Hotbar */
+.hotbar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  width: 100%;
+  padding: 5px;
+  background: rgba(34, 34, 40, 0.92);
+  box-shadow:
+    inset 2px 2px 0 #6B6B76,
+    inset -2px -2px 0 #141418,
+    0 0 0 3px #000000,
+    0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.hotbar-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 6px 4px;
+  background: var(--slot-dark);
+  box-shadow:
+    inset 3px 3px 0 var(--slot-border-dark),
+    inset -3px -3px 0 #B8B8B8;
+  text-decoration: none;
+  color: #FFFFFF;
+  transition: background-color 0.12s ease, transform 0.1s steps(2);
+}
+
+.hotbar-slot:hover {
+  background: #A0A0A0;
+  transform: translateY(-2px);
+}
+
+.hotbar-slot.is-active {
+  background: #A8A8B0;
+  box-shadow:
+    inset 0 0 0 3px #FFFFFF,
+    0 0 0 3px #FFFFFF;
+  z-index: 2;
+}
+
+.hotbar-slot__key {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+.hotbar-slot__icon {
+  width: 26px;
+  height: 26px;
+}
+
+.hotbar-slot__name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: #F8FAFC;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+/* Desktop Floating Purple-Bordered Minecraft Tooltip */
+.mc-tooltip {
+  position: fixed;
+  z-index: 1200;
+  max-width: 270px;
+  padding: 10px 12px;
+  background: var(--tooltip-bg);
+  border: 3px solid var(--tooltip-border);
+  box-shadow: 0 0 0 3px #18002E, 0 8px 18px rgba(0, 0, 0, 0.65);
+  color: #FFFFFF;
+  pointer-events: none;
+}
+
+.mc-tooltip[hidden] {
+  display: none;
+}
+
+.mc-tooltip__name {
+  font-family: var(--font-mc);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--enchant-aqua);
+  margin-bottom: 3px;
+}
+
+.mc-tooltip__enchant {
+  font-family: var(--font-mc);
+  font-size: 14px;
+  font-weight: 600;
+  color: #C4B5FD;
+  margin-bottom: 4px;
+}
+
+.mc-tooltip__enchant.is-max-tier {
+  color: #D8B4FE;
+}
+
+.mc-tooltip__category {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  color: #9CA3AF;
+  margin-bottom: 6px;
+}
+
+.mc-tooltip__summary {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #E4E4E7;
+}
+
+/* =============================================================================
+   SCROLL-REACTIVE SIDE-SHAFT STEVE (Desktop >= 900px)
+   ============================================================================= */
+.side-shaft {
+  position: fixed;
+  left: 16px;
+  top: 0;
+  bottom: 84px;
+  height: calc(100vh - 84px);
+  width: 48px;
+  pointer-events: none;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  background: rgba(12, 14, 22, 0.36);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45);
+}
+
+.side-shaft__blocks {
+  position: relative;
+  width: 36px;
+  height: 100%;
+}
+
+.shaft-block {
+  position: absolute;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+  transform-origin: center center;
+  transition: opacity 0.1s ease, transform 0.12s steps(3);
+}
+
+.shaft-block__crack {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shaft-block.is-cracking .shaft-block__crack {
+  opacity: 1;
+}
+
+.shaft-block.is-mined {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+.side-shaft__steve {
+  position: absolute;
+  left: 6px;
+  top: 0;
+  width: 36px;
+  height: 48px;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.6));
+}
+
+.shaft-steve__arm {
+  transform-box: fill-box;
+  transform-origin: 20% 20%;
+}
+
+.shaft-steve__held-block {
+  display: none;
+}
+
+.side-shaft__steve.is-placing .shaft-steve__held-pickaxe {
+  display: none;
+}
+
+.side-shaft__steve.is-placing .shaft-steve__held-block {
+  display: inline;
+}
+
+.shaft-steve__held-bucket {
+  display: none;
+}
+
+.side-shaft__steve.is-falling .shaft-steve__held-pickaxe,
+.side-shaft__steve.is-falling .shaft-steve__held-block {
+  display: none;
+}
+
+.side-shaft__steve.is-falling .shaft-steve__held-bucket {
+  display: inline;
+}
+
+.side-shaft__steve.is-falling .shaft-steve__arm {
+  transform: rotate(-122deg);
+}
+
+.shaft-steve__back-arm {
+  transform-box: fill-box;
+  transform-origin: 50% 20%;
+}
+
+.side-shaft__steve.is-falling .shaft-steve__back-arm {
+  transform: rotate(110deg);
+}
+
+.side-shaft__water {
+  position: absolute;
+  left: 6px;
+  width: 36px;
+  height: 36px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.side-shaft__water[hidden] {
+  display: none;
+}
+
+/* OptiFine Dynamic Torchlight Overlay (Desktop Night Mode / Deep Caves) */
+.torchlight-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  will-change: opacity, background;
+}
+
+.torchlight-overlay.is-active {
+  opacity: 1;
+}
+
+/* =============================================================================
+   SECRET '/' MINECRAFT CHAT COMMAND BAR
+   ============================================================================= */
+.mc-chat-bar {
+  position: fixed;
+  bottom: 96px;
+  left: 24px;
+  width: min(440px, calc(100vw - 32px));
+  max-width: 440px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mc);
+  border-radius: 0;
+}
+
+.mc-chat-bar[hidden] {
+  display: none;
+}
+
+.mc-chat-log {
+  background: rgba(0, 0, 0, 0.78);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0;
+  padding: 8px 10px;
+  max-height: 200px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #FFFFFF;
+  text-shadow: 1px 1px 0 #000000;
+  transition: opacity 0.45s ease;
+}
+
+.mc-chat-log:empty {
+  display: none;
+}
+
+.mc-chat-log.is-faded {
+  opacity: 0.14;
+}
+
+.mc-chat-line {
+  margin: 0;
+  word-break: break-word;
+}
+
+.mc-chat-line--help {
+  color: var(--splash-yellow);
+}
+
+.mc-chat-line--cmd {
+  color: #D4D4D8;
+}
+
+.mc-chat-line--success {
+  color: var(--xp-green);
+}
+
+.mc-chat-line--error {
+  color: var(--danger-red);
+}
+
+.mc-chat-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.85);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 0;
+  padding: 6px 10px;
+}
+
+.mc-chat-prompt {
+  color: var(--splash-yellow);
+  font-size: 16px;
+  font-weight: 700;
+  user-select: none;
+}
+
+.mc-chat-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: #FFFFFF;
+  font-family: var(--font-mc);
+  font-size: 15px;
+  outline: none;
+}
+
+.mc-chat-input::placeholder {
+  color: #9CA3AF;
+}

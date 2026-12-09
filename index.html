@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anurag Kumar — Minecraft Developer Portfolio</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23866043'/%3E%3Crect width='16' height='5' fill='%235D9E3F'/%3E%3Crect width='16' height='2' fill='%237BD654'/%3E%3Crect x='2' y='5' width='3' height='2' fill='%23427A2A'/%3E%3Crect x='9' y='5' width='4' height='2' fill='%23427A2A'/%3E%3Crect x='3' y='9' width='3' height='2' fill='%235C3F2A'/%3E%3Crect x='10' y='11' width='4' height='3' fill='%235C3F2A'/%3E%3Crect width='16' height='16' fill='none' stroke='%231E140B' stroke-width='1'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="Interactive Minecraft-themed developer portfolio of Anurag Kumar — Full-Stack & AI/ML Developer, MCA student at Chandigarh University, C++/OpenGL and Python builder."
+    />
+
+    <!-- Google Fonts: Pixelify Sans (Minecraft UI), Silkscreen (large headings) & Inter (body text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Modular Stylesheets -->
+    <link rel="stylesheet" href="./src/styles/variables.css" />
+    <link rel="stylesheet" href="./src/styles/base.css" />
+    <link rel="stylesheet" href="./src/styles/hud.css" />
+    <link rel="stylesheet" href="./src/styles/sections.css" />
+    <link rel="stylesheet" href="./src/styles/animations.css" />
+    <link rel="stylesheet" href="./src/styles/responsive.css" />
+  </head>
+  <body class="day-mode">
+    <!-- Skip link for keyboard accessibility -->
+    <a class="skip-link" href="#home">Skip to content</a>
+
+    <!-- Particle burst canvas (populated & animated in Phase 2) -->
+    <canvas id="particle-canvas" class="particle-canvas" aria-hidden="true"></canvas>
+
+    <!-- OptiFine Dynamic Torchlight Overlay (Desktop Night Mode & Deep Caves) -->
+    <div id="torchlight-overlay" class="torchlight-overlay" aria-hidden="true"></div>
+
+    <!-- Custom desktop upgrading pickaxe cursor (Phase 2) -->
+    <div id="pickaxe-cursor" class="pickaxe-cursor" aria-hidden="true"></div>
+
+    <!-- Scroll-Reactive Side-Shaft Steve (Desktop >= 900px) -->
+    <aside id="side-shaft" class="side-shaft" aria-hidden="true">
+      <div class="side-shaft__blocks" id="side-shaft-blocks"></div>
+      <div class="side-shaft__water" id="side-shaft-water" hidden></div>
+      <div class="side-shaft__steve is-idle" id="side-shaft-steve"></div>
+    </aside>
+
+    <!-- Advancement Toast Notification (Phase 2) -->
+    <aside
+      id="advancement-toast"
+      class="advancement-toast"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      hidden
+    >
+      <div class="advancement-toast__icon" id="advancement-toast-icon"></div>
+      <div class="advancement-toast__body">
+        <span class="advancement-toast__label">Advancement Made!</span>
+        <strong class="advancement-toast__title" id="advancement-toast-title">Getting an Upgrade</strong>
+      </div>
+    </aside>
+
+    <!-- Top-Right Compact Pixel Utility Bar -->
+    <header class="utility-bar" aria-label="Display and experience controls">
+      <button
+        type="button"
+        id="btn-day-night"
+        class="pixel-btn utility-btn"
+        aria-pressed="false"
+        title="Toggle Day / Night lighting"
+      >
+        <span class="utility-btn__icon" id="icon-day-night"></span>
+        <span class="utility-btn__label" id="label-day-night">Day</span>
+      </button>
+
+      <button
+        type="button"
+        id="btn-sound"
+        class="pixel-btn utility-btn"
+        aria-pressed="false"
+        title="Toggle 8-bit sound effects (Muted by default)"
+      >
+        <span class="utility-btn__icon" id="icon-sound"></span>
+        <span class="utility-btn__label" id="label-sound">Muted</span>
+      </button>
+
+      <button
+        type="button"
+        id="btn-creative"
+        class="pixel-btn utility-btn utility-btn--creative"
+        aria-pressed="false"
+        title="Toggle Creative Mode (High-contrast, animation-free recruiter quick view)"
+      >
+        <span class="utility-btn__icon" id="icon-creative"></span>
+        <span class="utility-btn__label" id="label-creative">Creative</span>
+      </button>
+    </header>
+
+    <!-- Main Vertical Stratigraphy -->
+    <main id="world-main">
+      <!-- ===================================================================
+           LAYER 1: SKY & SURFACE (#home)
+           =================================================================== -->
+      <section id="home" class="stratum stratum--sky" aria-labelledby="hero-title">
+        <!-- Sky Backdrop: Sun, Moon, Stars, Drifting Clouds -->
+        <div class="sky-backdrop" aria-hidden="true">
+          <div class="sky-stars"></div>
+          <div class="celestial-body celestial-body--sun" id="hero-sun"></div>
+          <div class="celestial-body celestial-body--moon" id="hero-moon"></div>
+
+          <div class="cloud cloud--1" data-pixel-cloud></div>
+          <div class="cloud cloud--2" data-pixel-cloud></div>
+          <div class="cloud cloud--3" data-pixel-cloud></div>
+          <div class="cloud cloud--4" data-pixel-cloud></div>
+        </div>
+
+        <div class="container hero-content">
+          <div class="creative-banner" id="creative-banner" hidden>
+            <strong>Creative Mode Active</strong> — High-contrast, animation-free recruiter overview.
+            <button type="button" class="pixel-btn pixel-btn--sm" id="btn-exit-creative">
+              Return to Survival Mode
+            </button>
+          </div>
+
+          <div class="hero-avatar-frame">
+            <div class="hero-avatar-frame__inner">
+              <img
+                src="./avatar.png"
+                alt="Portrait of Anurag Kumar"
+                class="hero-avatar__img"
+                width="156"
+                height="156"
+                decoding="async"
+              />
+            </div>
+          </div>
+
+          <div class="hero-title-plate mc-panel-dark">
+            <span class="hero-edition">DEVELOPER EDITION • MCA &amp; BCA (AI/ML)</span>
+            <h1 id="hero-title" class="hero-title">ANURAG KUMAR</h1>
+            <p class="hero-splash" id="hero-splash" aria-live="polite">
+              Now with 100% less bugs!
+            </p>
+          </div>
+
+          <p class="hero-subtitle" id="hero-subtitle">
+            Full-Stack &amp; AI/ML Developer — Building multimodal AI workspaces, C++/OpenGL voxel
+            engines, partitioned SQLite platforms &amp; Python arcade games.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#projects" class="pixel-btn pixel-btn--primary">Open Project Chests</a>
+            <a href="./Anurag_Kumar_Resume.pdf" download="Anurag_Kumar_Resume.pdf" class="pixel-btn">
+              Download Resume PDF
+            </a>
+            <a href="#contact" class="pixel-btn">Contact / Book &amp; Quill</a>
+          </div>
+        </div>
+
+        <!-- Surface Character + Scenery + Scroll Prompt + Grass/Dirt Boundary -->
+        <div class="hero-surface">
+          <div class="hero-hill" id="hero-hill" aria-hidden="true"></div>
+          <div class="container hero-surface__inner">
+            <div class="hero-surface__actors">
+              <div class="oak-tree-stage" id="oak-tree-stage" aria-hidden="true"></div>
+              <div class="steve-stage" id="steve-avatar" aria-hidden="true"></div>
+            </div>
+            <a href="#about" class="scroll-mine-cue" id="scroll-mine-cue">
+              <span>Scroll to Mine</span>
+              <span class="scroll-mine-cue__arrow" aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <div class="hero-mobs-lane" id="hero-mobs-lane">
+            <button
+              type="button"
+              class="hero-mob hero-mob--jockey"
+              id="chicken-jockey"
+              tabindex="-1"
+              aria-label="Boost sprinting Chicken Jockey"
+              title="Chicken Jockey! Click to boost!"
+            >
+              <span class="hero-mob__flip" id="chicken-jockey-flip">
+                <span class="hero-mob__sprite" id="chicken-jockey-sprite" aria-hidden="true"></span>
+              </span>
+            </button>
+            <div class="hero-mob hero-mob--zombie" id="night-zombie" aria-hidden="true" hidden>
+              <span class="hero-mob__flip" id="night-zombie-flip">
+                <span class="hero-mob__sprite" id="night-zombie-sprite"></span>
+              </span>
+            </div>
+          </div>
+          <div class="grass-surface-band" aria-hidden="true"></div>
+          <div class="stratum-seam" data-seam="grass-dirt" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           LAYER 2: DIRT & COBBLESTONE (#about)
+           =================================================================== -->
+      <section id="about" class="stratum stratum--dirt" aria-labelledby="about-heading">
+        <!-- Torchlight Accents -->
+        <div class="cave-torches" aria-hidden="true">
+          <div class="torch-mount torch-mount--left torch-mount--upper" data-torch></div>
+          <div class="torch-mount torch-mount--right torch-mount--upper" data-torch></div>
+          <div class="torch-mount torch-mount--left torch-mount--lower" data-torch></div>
+          <div class="torch-mount torch-mount--right torch-mount--lower" data-torch></div>
+        </div>
+
+        <div class="container stratum__container">
+          <div class="section-header">
+            <span class="depth-tag">Y = 58 • DIRT &amp; COBBLESTONE</span>
+            <h2 id="about-heading" class="section-title">About Me &amp; Milestones</h2>
+          </div>
+
+          <div class="about-reveal-stage" id="about-reveal-stage">
+            <!-- Phase 2 scroll-scrubbed 9-stage crack overlay (inactive until Phase 2 wires ScrollTrigger) -->
+            <div class="crack-overlay" id="about-crack-overlay" aria-hidden="true" hidden>
+              <div class="crack-overlay__grid" id="about-crack-grid"></div>
+              <span class="crack-overlay__hint">Mining Cobblestone...</span>
+            </div>
+
+            <div class="about-layout">
+              <!-- Bio Card -->
+              <article class="mc-panel about-bio-card">
+                <div class="mc-panel__header">
+                  <span class="mc-panel__icon" id="about-book-icon"></span>
+                  <h3>Adventurer Profile</h3>
+                </div>
+                <div class="mc-panel__body about-bio-body">
+                  <p id="about-summary" class="about-summary"></p>
+                  <div class="about-role-badges" id="about-role-badges" aria-label="Primary developer specializations"></div>
+                  <dl class="about-meta-list" id="about-meta-list"></dl>
+
+                  <!-- Minecraft Character Preview & RPG Stats -->
+                  <div class="about-character-preview" id="about-character-preview">
+                    <div class="about-character-preview__avatar" id="about-char-steve" aria-hidden="true"></div>
+                    <dl class="rpg-stats-list" id="rpg-stats-list"></dl>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Education Timeline -->
+              <article class="mc-panel about-milestones-card">
+                <div class="mc-panel__header">
+                  <span class="mc-panel__icon" id="about-compass-icon"></span>
+                  <h3>Education</h3>
+                </div>
+                <div class="mc-panel__body about-milestones-body">
+                  <ol class="milestone-list" id="milestone-list"></ol>
+                </div>
+              </article>
+            </div>
+
+            <!-- Certifications & Simulations Sub-panel -->
+            <article class="mc-panel about-certs-card">
+              <div class="mc-panel__header">
+                <span class="mc-panel__icon" id="about-cert-icon"></span>
+                <h3>Certifications &amp; Simulations</h3>
+              </div>
+              <div class="mc-panel__body">
+                <div class="ea-advancement-banner" id="ea-simulation-banner"></div>
+                <ul class="cert-grid" id="cert-grid"></ul>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           LAYER 3: IRON & GOLD CAVES (#skills)
+           =================================================================== -->
+      <section id="skills" class="stratum stratum--stone" aria-labelledby="skills-heading">
+        <div class="stratum-seam stratum-seam--top" data-seam="dirt-stone" aria-hidden="true"></div>
+        <div class="cave-torches" aria-hidden="true">
+          <div class="torch-mount torch-mount--left torch-mount--upper" data-torch></div>
+          <div class="torch-mount torch-mount--right torch-mount--upper" data-torch></div>
+          <div class="torch-mount torch-mount--left torch-mount--lower" data-torch></div>
+          <div class="torch-mount torch-mount--right torch-mount--lower" data-torch></div>
+        </div>
+        <div class="ore-veins" aria-hidden="true">
+          <span class="ore-fleck ore-fleck--iron ore-fleck--1"></span>
+          <span class="ore-fleck ore-fleck--gold ore-fleck--2"></span>
+          <span class="ore-fleck ore-fleck--iron ore-fleck--3"></span>
+          <span class="ore-fleck ore-fleck--gold ore-fleck--4"></span>
+        </div>
+
+        <div class="container stratum__container">
+          <div class="section-header">
+            <span class="depth-tag">Y = 24 • IRON &amp; GOLD CAVES</span>
+            <h2 id="skills-heading" class="section-title">Crafting &amp; Skill Inventory</h2>
+            <p class="section-lead">
+              Filter by category or inspect any slot to view enchantment proficiency.
+            </p>
+          </div>
+
+          <div class="mc-inventory-window">
+            <div class="mc-inventory-window__top">
+              <h3 class="mc-inventory-window__title">Technical Inventory</h3>
+              <span class="mc-inventory-window__count" id="inventory-count"></span>
+            </div>
+
+            <!-- Mini Crafting Filter Bar -->
+            <div
+              class="crafting-filter-bar"
+              id="crafting-filter-bar"
+              role="toolbar"
+              aria-label="Filter skills by category"
+            ></div>
+
+            <!-- Inventory Grid -->
+            <div
+              class="inventory-grid"
+              id="inventory-grid"
+              role="list"
+              aria-label="Developer skills inventory"
+            ></div>
+
+            <!-- Mobile / Touch / Selected Fixed Info Panel (prevents clipping) -->
+            <div
+              class="inventory-mobile-info"
+              id="inventory-mobile-info"
+              aria-live="polite"
+            >
+              <div class="inventory-mobile-info__icon" id="mobile-skill-icon"></div>
+              <div class="inventory-mobile-info__text">
+                <div class="inventory-mobile-info__head">
+                  <strong id="mobile-skill-name">Select a Skill Slot</strong>
+                  <span class="enchantment-badge" id="mobile-skill-enchant">Inspection</span>
+                </div>
+                <div class="inventory-mobile-info__category" id="mobile-skill-category"></div>
+                <p id="mobile-skill-desc">
+                  Tap or focus any inventory slot above to inspect proficiency and usage details.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Floating Purple-Bordered Minecraft Tooltip -->
+        <div
+          id="inventory-tooltip"
+          class="mc-tooltip"
+          role="tooltip"
+          hidden
+        >
+          <div class="mc-tooltip__name" id="tooltip-name"></div>
+          <div class="mc-tooltip__enchant" id="tooltip-enchant"></div>
+          <div class="mc-tooltip__category" id="tooltip-category"></div>
+          <p class="mc-tooltip__summary" id="tooltip-summary"></p>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           LAYER 4: DIAMOND & DEEPSLATE (#projects)
+           =================================================================== -->
+      <section id="projects" class="stratum stratum--deepslate" aria-labelledby="projects-heading">
+        <div class="stratum-seam stratum-seam--top" data-seam="stone-deepslate" aria-hidden="true"></div>
+        <!-- Minecart Track Divider (#skills -> #projects boundary) -->
+        <div class="minecart-divider" id="minecart-divider">
+          <div class="minecart-track" id="minecart-track" aria-hidden="true"></div>
+          <div
+            class="minecart-vehicle"
+            id="minecart-vehicle"
+            role="button"
+            tabindex="0"
+            aria-label="Interactive Minecart — drag, flick, or click to roll"
+            title="Drag, flick, or click Minecart!"
+          >
+            <div class="minecart-vehicle__bob" id="minecart-sprite" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="cave-torches" aria-hidden="true">
+          <div class="torch-mount torch-mount--left torch-mount--upper" data-torch></div>
+          <div class="torch-mount torch-mount--right torch-mount--upper" data-torch></div>
+          <div class="torch-mount torch-mount--left torch-mount--lower" data-torch></div>
+          <div class="torch-mount torch-mount--right torch-mount--lower" data-torch></div>
+        </div>
+        <div class="ore-veins" aria-hidden="true">
+          <span class="ore-fleck ore-fleck--diamond ore-fleck--1"></span>
+          <span class="ore-fleck ore-fleck--diamond ore-fleck--2"></span>
+          <span class="ore-fleck ore-fleck--redstone ore-fleck--3"></span>
+        </div>
+
+        <div class="container stratum__container">
+          <div class="section-header">
+            <span class="depth-tag">Y = -32 • DIAMOND &amp; DEEPSLATE</span>
+            <h2 id="projects-heading" class="section-title">Project Vault Chests</h2>
+            <p class="section-lead">
+              Click or tap any chest pedestal to open its loot details, tech stack, and source repo.
+            </p>
+          </div>
+
+          <!-- Featured Ender Chest Banner Card -->
+          <div id="featured-project-slot" class="featured-project-slot"></div>
+
+          <!-- Balanced 3x2 Grid of 6 Chests on Desktop -->
+          <div class="projects-chest-grid" id="projects-grid"></div>
+
+          <!-- Creative Mode Expanded Cards (Visible only in Creative Mode) -->
+          <div class="creative-projects-list" id="creative-projects-list" hidden></div>
+
+          <!-- Subtly Cracked Deepslate Block Easter Egg -->
+          <div class="easter-egg-zone">
+            <button
+              type="button"
+              id="easter-egg-block"
+              class="easter-egg-block"
+              aria-expanded="false"
+              aria-controls="easter-egg-reveal"
+              title="Suspiciously cracked deepslate block..."
+            >
+              <span class="easter-egg-block__sprite" id="easter-egg-sprite"></span>
+              <span class="easter-egg-block__hint">Cracked Deepslate</span>
+            </button>
+
+            <div id="easter-egg-reveal" class="easter-egg-reveal mc-panel-dark" hidden>
+              <div class="easter-egg-reveal__content">
+                <h3 id="easter-egg-title">Secret Deepslate Ore Found!</h3>
+                <p id="easter-egg-fact"></p>
+                <div class="easter-egg-reveal__actions">
+                  <a
+                    id="easter-egg-resume-link"
+                    href="./Anurag_Kumar_Resume.pdf"
+                    download="Anurag_Kumar_Resume.pdf"
+                    class="pixel-btn pixel-btn--primary"
+                  >
+                    Download Resume PDF
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Peeking Creeper Easter Egg (Bottom-Right Corner) -->
+        <div class="creeper-egg-corner" id="creeper-egg-corner">
+          <button
+            type="button"
+            class="creeper-egg"
+            id="creeper-easter-egg"
+            aria-label="Suspicious peeking Creeper"
+            title="Psst... don't get too close!"
+          >
+            <span class="creeper-egg__sprite" id="creeper-easter-egg-sprite" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           LAYER 5: NETHER / END PORTAL & BEDROCK (#contact)
+           =================================================================== -->
+      <section id="contact" class="stratum stratum--bedrock" aria-labelledby="contact-heading">
+        <div class="stratum-seam stratum-seam--top" data-seam="deepslate-bedrock" aria-hidden="true"></div>
+        <div class="container stratum__container">
+          <div class="section-header">
+            <span class="depth-tag">Y = -64 • PORTAL &amp; BEDROCK</span>
+            <h2 id="contact-heading" class="section-title">Portal &amp; Book of Contact</h2>
+            <p class="section-lead">
+              Step through a portal link or sign the Book &amp; Quill to send a direct message.
+            </p>
+          </div>
+
+          <div class="contact-layout">
+            <!-- Animated Swirling Nether/End Portal Frame -->
+            <div class="portal-showcase">
+              <div class="portal-frame" id="nether-portal">
+                <div class="portal-vortex" aria-hidden="true"></div>
+                <div class="portal-particles" id="portal-particles" aria-hidden="true"></div>
+                <div class="portal-links-overlay">
+                  <h3 class="portal-heading">Warp Links</h3>
+                  <div class="portal-links-grid" id="portal-links-grid"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Book & Quill Contact Form (Netlify Forms ready + mailto fallback) -->
+            <div class="book-quill-wrapper">
+              <div class="book-quill-header">
+                <span class="book-quill-header__icon" id="contact-quill-icon"></span>
+                <div>
+                  <h3>Book &amp; Quill</h3>
+                  <p>Leave a message for Anurag Kumar</p>
+                </div>
+              </div>
+
+              <form
+                id="contact-form"
+                class="book-quill-form"
+                name="contact"
+                method="POST"
+                data-netlify="true"
+                netlify-honeypot="bot-field"
+                novalidate
+              >
+                <input type="hidden" name="form-name" value="contact" />
+                <p class="sr-only" hidden>
+                  <label>Do not fill this out: <input name="bot-field" /></label>
+                </p>
+
+                <div class="form-field">
+                  <label for="contact-name">Your Name</label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    required
+                    autocomplete="name"
+                    placeholder="Steve / Recruiter Name"
+                  />
+                  <span class="field-error" id="error-name" aria-live="polite"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="contact-email">Your Email</label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    required
+                    autocomplete="email"
+                    placeholder="you@example.com"
+                  />
+                  <span class="field-error" id="error-email" aria-live="polite"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="contact-message">Message</label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows="5"
+                    required
+                    placeholder="Tell me about an opportunity, project, or collaboration..."
+                  ></textarea>
+                  <span class="field-error" id="error-message" aria-live="polite"></span>
+                </div>
+
+                <div class="book-quill-actions">
+                  <button type="submit" id="btn-sign-send" class="pixel-btn pixel-btn--primary">
+                    Sign &amp; Send
+                  </button>
+                  <div class="furnace-smelt-widget" id="furnace-widget" aria-hidden="true">
+                    <span class="furnace-icon" id="furnace-icon"></span>
+                    <div class="smelting-arrow" id="smelting-arrow">
+                      <span class="smelting-arrow__bg" id="smelting-arrow-bg"></span>
+                      <span class="smelting-arrow__fill" id="smelting-arrow-fill"></span>
+                    </div>
+                  </div>
+                  <a
+                    id="direct-mailto-link"
+                    href="mailto:Anuragkumarj2006@gmail.com"
+                    class="pixel-btn"
+                  >
+                    Email App Fallback
+                  </a>
+                </div>
+              </form>
+
+              <!-- Signed Book Confirmation State -->
+              <div id="book-signed-state" class="book-signed-state" hidden aria-live="polite">
+                <div class="book-signed-state__seal">SIGNED &amp; SEALED</div>
+                <h4>Book Written by <span id="signed-sender-name"></span></h4>
+                <p id="signed-status-message">
+                  Your message has been prepared and dispatched. Thank you for reaching out!
+                </p>
+                <div class="book-signed-state__actions">
+                  <a id="signed-mailto-fallback" href="mailto:Anuragkumarj2006@gmail.com" class="pixel-btn pixel-btn--primary">
+                    Send via Email Client
+                  </a>
+                  <button type="button" id="btn-reset-book" class="pixel-btn">
+                    Write Another Page
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="enderman-roam-lane" id="enderman-roam-lane">
+            <button
+              type="button"
+              id="enderman-easter-egg"
+              class="enderman-egg"
+              aria-label="Enderman Easter egg — look away!"
+              title="Don't look directly at the Enderman..."
+            >
+              <span class="enderman-egg__sprite" id="enderman-sprite"></span>
+            </button>
+          </div>
+
+          <footer class="bedrock-footer">
+            <p>
+              <strong>Anurag Kumar</strong> • Greater Noida / Chandigarh • Built with Vite, Vanilla
+              JS &amp; GSAP • Self-contained inline SVG &amp; CSS pixel graphics.
+            </p>
+            <p class="bedrock-footer__hint">Tip: Press <kbd>/</kbd> for commands</p>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================
+         LOOT MODAL (Centered on Desktop; Swipe-Down Bottom Sheet on Mobile)
+         =================================================================== -->
+    <div
+      id="project-modal"
+      class="loot-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-project-title"
+      hidden
+    >
+      <div class="loot-modal__backdrop" data-close-modal></div>
+      <div class="loot-modal__dialog mc-panel" id="loot-modal-dialog">
+        <div class="loot-modal__drag-handle" id="modal-drag-handle" aria-hidden="true">
+          <span></span>
+        </div>
+        <div class="mc-panel__header loot-modal__header">
+          <div class="loot-modal__title-wrap">
+            <span class="loot-modal__chest-icon" id="modal-chest-icon"></span>
+            <div>
+              <span class="loot-modal__badge" id="modal-project-badge"></span>
+              <h3 id="modal-project-title"></h3>
+              <p class="loot-modal__subtitle" id="modal-project-subtitle"></p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="pixel-btn pixel-btn--close"
+            id="btn-close-modal"
+            aria-label="Close project details"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="mc-panel__body loot-modal__body">
+          <p class="loot-modal__summary" id="modal-project-summary"></p>
+          <h4 class="loot-modal__subheading">Key Highlights</h4>
+          <ul class="loot-modal__highlights" id="modal-project-highlights"></ul>
+
+          <h4 class="loot-modal__subheading">Loot Enchantments (Tech Stack)</h4>
+          <div class="loot-modal__stack" id="modal-project-stack"></div>
+
+          <div class="loot-modal__actions" id="modal-project-actions"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secret '/' Minecraft Chat Command Bar -->
+    <section
+      id="mc-chat-bar"
+      class="mc-chat-bar"
+      aria-label="Minecraft command console"
+      hidden
+    >
+      <div class="mc-chat-log" id="mc-chat-log" role="log" aria-live="polite"></div>
+      <form id="mc-chat-form" class="mc-chat-input-row" autocomplete="off">
+        <label class="sr-only" for="mc-chat-input">Enter Minecraft command</label>
+        <span class="mc-chat-prompt" aria-hidden="true">&gt;</span>
+        <input
+          id="mc-chat-input"
+          class="mc-chat-input"
+          type="text"
+          spellcheck="false"
+          placeholder="/help"
+        />
+      </form>
+    </section>
+
+    <!-- ===================================================================
+         PERSISTENT BOTTOM HUD: XP BAR + 5-SLOT HOTBAR
+         =================================================================== -->
+    <nav class="hud-bottom" aria-label="Minecraft hotbar section navigation">
+      <div class="xp-bar-wrap" aria-label="Scroll excavation progress">
+        <div class="xp-level" id="xp-level" aria-live="polite">0</div>
+        <div class="xp-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xp-track">
+          <div class="xp-fill" id="xp-fill"></div>
+          <div class="xp-segments" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="hotbar" id="hotbar">
+        <a href="#home" class="hotbar-slot is-active" data-section="home" data-key="1" aria-label="Home (Key 1)">
+          <span class="hotbar-slot__key">1</span>
+          <span class="hotbar-slot__icon" data-hud-icon="compass"></span>
+          <span class="hotbar-slot__name">Home</span>
+        </a>
+        <a href="#about" class="hotbar-slot" data-section="about" data-key="2" aria-label="About (Key 2)">
+          <span class="hotbar-slot__key">2</span>
+          <span class="hotbar-slot__icon" data-hud-icon="book"></span>
+          <span class="hotbar-slot__name">About</span>
+        </a>
+        <a href="#skills" class="hotbar-slot" data-section="skills" data-key="3" aria-label="Skills (Key 3)">
+          <span class="hotbar-slot__key">3</span>
+          <span class="hotbar-slot__icon" data-hud-icon="craftingTable"></span>
+          <span class="hotbar-slot__name">Skills</span>
+        </a>
+        <a href="#projects" class="hotbar-slot" data-section="projects" data-key="4" aria-label="Projects (Key 4)">
+          <span class="hotbar-slot__key">4</span>
+          <span class="hotbar-slot__icon" data-hud-icon="chest"></span>
+          <span class="hotbar-slot__name">Projects</span>
+        </a>
+        <a href="#contact" class="hotbar-slot" data-section="contact" data-key="5" aria-label="Contact (Key 5)">
+          <span class="hotbar-slot__key">5</span>
+          <span class="hotbar-slot__icon" data-hud-icon="enderPearl"></span>
+          <span class="hotbar-slot__name">Contact</span>
+        </a>
+      </div>
+    </nav>
+
+    <script type="module" src="./src/scripts/main.js"></script>
+  </body>
+</html>

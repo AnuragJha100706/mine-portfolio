@@ -1,0 +1,18 @@
+{
+  "name": "anurag-minecraft-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Responsive, interactive Minecraft-themed developer portfolio for Anurag Kumar",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "gsap": "^3.12.7"
+  },
+  "devDependencies": {
+    "vite": "^6.0.11"
+  }
+}
