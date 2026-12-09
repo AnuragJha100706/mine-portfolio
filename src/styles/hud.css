@@ -509,3 +509,79 @@
 .mc-chat-input::placeholder {
   color: #9CA3AF;
 }
+
+/* Minecraft "Generating World" Loading Overlay */
+.mc-world-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  opacity: 1;
+  visibility: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: #24170F;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 4px, transparent 4px),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.24) 4px, transparent 4px),
+    repeating-linear-gradient(45deg, #1B100A 0 4px, #2D1D13 4px 8px, #24170F 8px 16px);
+  background-size: 8px 8px, 8px 8px, 16px 16px;
+  image-rendering: pixelated;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.mc-world-loader.is-loaded {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mc-loader-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  max-width: 320px;
+  width: 100%;
+  font-family: var(--font-mc);
+}
+
+.mc-chunk-canvas {
+  width: 126px;
+  height: 126px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border: 3px solid #000000;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55);
+  background: #111111;
+}
+
+.mc-loader-status {
+  margin: 6px 0 0;
+  font-family: var(--font-mc);
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  text-shadow: 2px 2px 0 #111111;
+}
+
+.mc-loader-percent {
+  margin: 0;
+  font-family: var(--font-mc);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #AAAAAA;
+  text-shadow: 2px 2px 0 #111111;
+}
+
+.mc-loader-skip {
+  margin-top: 8px;
+  font-family: var(--font-mc);
+  font-size: 0.82rem;
+  color: #9A9A9A;
+  text-shadow: 2px 2px 0 #111111;
+}

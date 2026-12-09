@@ -34,6 +34,16 @@
     <!-- Skip link for keyboard accessibility -->
     <a class="skip-link" href="#home">Skip to content</a>
 
+    <!-- Minecraft "Generating World" Loading Overlay -->
+    <div id="mc-world-loader" class="mc-world-loader" aria-live="polite" role="status">
+      <div class="mc-loader-box">
+        <canvas id="mc-chunk-canvas" class="mc-chunk-canvas" width="90" height="90"></canvas>
+        <p id="mc-loader-status" class="mc-loader-status">Building terrain...</p>
+        <p id="mc-loader-percent" class="mc-loader-percent">0%</p>
+        <span class="mc-loader-skip">Click or press any key to skip</span>
+      </div>
+    </div>
+
     <!-- Particle burst canvas (populated & animated in Phase 2) -->
     <canvas id="particle-canvas" class="particle-canvas" aria-hidden="true"></canvas>
 
@@ -499,8 +509,8 @@
                 novalidate
               >
                 <input type="hidden" name="form-name" value="contact" />
-                <p class="sr-only" hidden>
-                  <label>Do not fill this out: <input name="bot-field" /></label>
+                <p style="display:none">
+                  <label>Do not fill this out: <input name="bot-field" style="display:none" tabindex="-1" autocomplete="off" /></label>
                 </p>
 
                 <div class="form-field">
@@ -570,10 +580,10 @@
                   Your message has been prepared and dispatched. Thank you for reaching out!
                 </p>
                 <div class="book-signed-state__actions">
-                  <a id="signed-mailto-fallback" href="mailto:Anuragkumarj2006@gmail.com" class="pixel-btn pixel-btn--primary">
-                    Send via Email Client
+                  <a id="signed-mailto-fallback" href="mailto:Anuragkumarj2006@gmail.com" class="pixel-btn">
+                    Email App Fallback
                   </a>
-                  <button type="button" id="btn-reset-book" class="pixel-btn">
+                  <button type="button" id="btn-reset-book" class="pixel-btn pixel-btn--primary">
                     Write Another Page
                   </button>
                 </div>

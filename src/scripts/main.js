@@ -2,6 +2,8 @@
 // MAIN ENTRYPOINT (Phase 1 + Phase 2: Full Interactive Experience)
 // =============================================================================
 
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { portfolioData } from '../data/portfolioData.js';
 import {
   getBlockyHillSvg,
@@ -21,6 +23,160 @@ import { initScrollAnimations, initSideShaftSteve } from './scrollAnimations.js'
 import { initThemeControls } from './theme.js';
 import { initInventory } from './inventory.js';
 import { initChests } from './chests.js';
+
+let worldLoaderDone = false;
+let onWorldLoaderComplete = () => {};
+
+function initWorldLoader(onComplete = () => {}) {
+  const loaderEl = document.getElementById('mc-world-loader');
+  const canvas = document.getElementById('mc-chunk-canvas');
+  const statusEl = document.getElementById('mc-loader-status');
+  const percentEl = document.getElementById('mc-loader-percent');
+
+  if (!loaderEl || !canvas || !statusEl || !percentEl) {
+    onComplete();
+    return;
+  }
+
+  const ctx = canvas.getContext('2d');
+  const GRID = 9;
+  const CELL = 10;
+  const DURATION_MS = 1100;
+
+  function getBiomeColor(r, c, ring) {
+    if (ring === 0) return '#FFFFFF';
+    const hash = Math.abs(Math.sin((r + 1) * 12.9898 + (c + 1) * 78.233) * 43758.5453) % 1;
+    if (ring === 1) {
+      if (hash < 0.56) return '#5D9B3A';
+      if (hash < 0.84) return '#3A6E28';
+      return '#DBD3A0';
+    }
+    if (ring === 2) {
+      if (hash < 0.38) return '#5D9B3A';
+      if (hash < 0.64) return '#3A6E28';
+      if (hash < 0.84) return '#3B6FD8';
+      return '#DBD3A0';
+    }
+    if (ring === 3) {
+      if (hash < 0.28) return '#3B6FD8';
+      if (hash < 0.54) return '#3A6E28';
+      if (hash < 0.76) return '#5D9B3A';
+      if (hash < 0.88) return '#DBD3A0';
+      return '#7D7D7D';
+    }
+    if (hash < 0.34) return '#7D7D7D';
+    if (hash < 0.6) return '#3A6E28';
+    if (hash < 0.82) return '#3B6FD8';
+    return '#5D9B3A';
+  }
+
+  const chunks = [];
+  for (let r = 0; r < GRID; r++) {
+    for (let c = 0; c < GRID; c++) {
+      const ring = Math.max(Math.abs(r - 4), Math.abs(c - 4));
+      const jitter = ((r * 7 + c * 13) % 11) / 11;
+      const threshold = ring === 0 ? 0 : Math.min(0.95, (ring / 4) * 0.8 + jitter * 0.14);
+      chunks.push({
+        r,
+        c,
+        color: getBiomeColor(r, c, ring),
+        threshold,
+      });
+    }
+  }
+
+  function drawGrid(progress) {
+    if (!ctx) return;
+    ctx.fillStyle = '#111111';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < chunks.length; i++) {
+      const chunk = chunks[i];
+      if (progress >= chunk.threshold) {
+        ctx.fillStyle = chunk.color;
+        ctx.fillRect(chunk.c * CELL, chunk.r * CELL, CELL, CELL);
+      }
+    }
+  }
+
+  function updateLabels(pct) {
+    percentEl.textContent = `${pct}%`;
+    if (pct < 45) {
+      statusEl.textContent = 'Building terrain...';
+    } else if (pct < 85) {
+      statusEl.textContent = 'Generating chunks...';
+    } else {
+      statusEl.textContent = 'Preparing spawn area...';
+    }
+  }
+
+  let rafId = null;
+  let finished = false;
+  const startTime = performance.now();
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    loaderEl.removeEventListener('pointerdown', handleSkip);
+    loaderEl.removeEventListener('click', handleSkip);
+    window.removeEventListener('keydown', handleSkip);
+
+    drawGrid(1);
+    updateLabels(100);
+
+    loaderEl.classList.add('is-loaded');
+    onComplete();
+
+    setTimeout(() => {
+      loaderEl.remove();
+    }, 320);
+  }
+
+  function handleSkip() {
+    finish();
+  }
+
+  loaderEl.addEventListener('pointerdown', handleSkip);
+  loaderEl.addEventListener('click', handleSkip);
+  window.addEventListener('keydown', handleSkip);
+
+  function step(now) {
+    if (finished) return;
+    const progress = Math.min(1, (now - startTime) / DURATION_MS);
+    const pct = Math.min(100, Math.round(progress * 100));
+    drawGrid(progress);
+    updateLabels(pct);
+
+    if (progress >= 1) {
+      finish();
+      return;
+    }
+    rafId = requestAnimationFrame(step);
+  }
+
+  drawGrid(0);
+  updateLabels(0);
+  rafId = requestAnimationFrame(step);
+}
+
+function startWorldLoaderImmediately() {
+  initWorldLoader(() => {
+    worldLoaderDone = true;
+    onWorldLoaderComplete();
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startWorldLoaderImmediately, { once: true });
+} else {
+  startWorldLoaderImmediately();
+}
 
 function populateHeroAndAbout(onSound) {
   // Splash text cycling (subtle click cycle + initial pick)
@@ -384,23 +540,28 @@ function initContactForm({ audio, particles, scrollCtrl }) {
 
     if (submitBtn) submitBtn.disabled = true;
 
+    const isLocalHost =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     let netlifySubmitted = false;
-    try {
-      const formData = new FormData(form);
-      const encoded = new URLSearchParams(formData).toString();
-      const res = await fetch('/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: encoded,
-      });
-      if (res.ok) {
-        netlifySubmitted = true;
+
+    if (!isLocalHost) {
+      try {
+        const formData = new FormData(form);
+        formData.set('form-name', 'contact');
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(formData).toString(),
+        });
+        if (res.ok) {
+          netlifySubmitted = true;
+        }
+      } catch {
+        netlifySubmitted = false;
       }
-    } catch {
-      netlifySubmitted = false;
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
     }
+
+    if (submitBtn) submitBtn.disabled = false;
 
     form.hidden = true;
     signedState.hidden = false;
@@ -408,8 +569,8 @@ function initContactForm({ audio, particles, scrollCtrl }) {
     signedMailto.href = mailtoHref;
 
     signedStatus.textContent = netlifySubmitted
-      ? 'Book signed & transmitted via Netlify Forms! You can also launch your email app below if needed.'
-      : 'Book signed & sealed! Use "Send via Email Client" below to send immediately from your local mail app (automatic POST activates when deployed on Netlify).';
+      ? 'Book signed, sealed & delivered via Netlify!'
+      : 'Book signed & sealed! Use "Email App Fallback" below to send immediately from your local mail app (automatic POST activates when deployed on Netlify).';
 
     particles.burstOnElement(signedState, { theme: 'xp', desktopCount: 16 });
     scrollCtrl.showAdvancement('Book Signed & Sealed!', 'quill');
@@ -636,8 +797,35 @@ function initVisibilityTitle() {
   });
 }
 
+function playHeroEntrance() {
+  if (
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    document.body.classList.contains('creative-mode')
+  ) {
+    return;
+  }
+
+  const heroItems = document.querySelectorAll(
+    '#home .hero-avatar-frame, #home .hero-title-plate, #home .hero-subtitle, #home .hero-cta-row'
+  );
+  if (!heroItems.length) return;
+
+  gsap.fromTo(
+    heroItems,
+    { y: 12, opacity: 0 },
+    {
+      y: 0,
+      opacity: 1,
+      duration: 0.36,
+      stagger: 0.06,
+      ease: 'power2.out',
+      clearProps: 'transform,opacity',
+    }
+  );
+}
+
 // Bootstrap Application (Phase 1 + Phase 2)
-document.addEventListener('DOMContentLoaded', () => {
+function bootstrapApp() {
   initVisibilityTitle();
 
   const audio = createAudioEngine();
@@ -693,5 +881,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Ensure ScrollTrigger reflects final layout and loaded fonts
   scrollCtrl.refresh();
+
+  function runPostLoaderSetup() {
+    ScrollTrigger.refresh();
+    playHeroEntrance();
+  }
+
+  if (worldLoaderDone) {
+    runPostLoaderSetup();
+  } else {
+    onWorldLoaderComplete = runPostLoaderSetup;
+  }
+
   window.addEventListener('load', () => scrollCtrl.refresh(), { once: true });
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrapApp, { once: true });
+} else {
+  bootstrapApp();
+}
